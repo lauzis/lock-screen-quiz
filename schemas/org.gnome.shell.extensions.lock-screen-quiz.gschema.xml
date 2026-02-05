@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.lock-screen-quiz" path="/org/gnome/shell/extensions/lock-screen-quiz/">
+
+    <key name="allow-skip-quiz" type="b">
+      <default>false</default>
+      <summary>Allow Skip Quiz</summary>
+      <description>If true, the quiz can be skipped.</description>
+    </key>
+
+    <key name="lock-interval-minutes" type="i">
+      <default>0</default>
+      <summary>Lock Interval (Minutes)</summary>
+      <description>How often the quiz lock activates. 0 means never.</description>
+      <range min="0" max="480"/>
+    </key>
+
+    <key name="secondary-monitor-mode" type="s">
+      <default>'primary-only'</default>
+      <summary>Secondary Monitor Mode</summary>
+      <description>How to handle secondary monitors during the quiz.</description>
+    </key>
+
+    <key name="quiz-question-count" type="i">
+      <default>5</default>
+      <summary>Quiz Question Count</summary>
+      <description>How many questions are asked per quiz session.</description>
+      <range min="1" max="50"/>
+    </key>
+
+    <key name="quiz-pass-percent" type="i">
+      <default>80</default>
+      <summary>Quiz Pass Percent</summary>
+      <description>Percentage of correct answers required to pass.</description>
+      <range min="1" max="100"/>
+    </key>
+
+    <key name="preferred-language" type="s">
+      <default>''</default>
+      <summary>Preferred Language</summary>
+      <description>Locale for quiz content. Empty means use the GNOME Shell interface language.</description>
+    </key>
+
+    <key name="quiz-answer-stats" type="s">
+      <default>'{}'</default>
+      <summary>Quiz Answer Stats</summary>
+      <description>JSON map of question ids to answer counts for correct and incorrect answers.</description>
+    </key>
+
+    <key name="testing-enabled" type="b">
+      <default>false</default>
+      <summary>Testing Mode</summary>
+      <description>If true, show a test indicator in the top panel.</description>
+    </key>
+
+    <key name="last-quiz-finished-ts" type="x">
+      <default>0</default>
+      <summary>Last Quiz Finished Timestamp</summary>
+      <description>Unix epoch seconds of the last time the quiz was completed.</description>
+    </key>
+
+    <key name="last-login-ts" type="x">
+      <default>0</default>
+      <summary>Last Login Timestamp</summary>
+      <description>Unix epoch seconds of the last time the session started.</description>
+    </key>
+
+  </schema>
+</schemalist>
