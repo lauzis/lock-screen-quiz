@@ -783,8 +783,17 @@ export default class QuizLockScreenExtension extends Extension {
         if (source?.actor?._letterChar) {
             return source.actor;
         }
+        if (source?.source?._letterChar) {
+            return source.source;
+        }
+        if (actor?.source?._letterChar) {
+            return actor.source;
+        }
         if (actor?._letterChar) {
             return actor;
+        }
+        if (this._draggingLetterTile?._letterChar) {
+            return this._draggingLetterTile;
         }
         return null;
     }
@@ -811,9 +820,23 @@ export default class QuizLockScreenExtension extends Extension {
         }
         tile.opacity = 255;
         tile.visible = true;
+        tile.set_scale?.(1, 1);
+        tile.set_translation?.(0, 0, 0);
+        tile.set_pivot_point?.(0, 0);
+        tile.set_position?.(0, 0);
+        tile.remove_all_transitions?.();
+        tile.queue_relayout?.();
+        tile.queue_redraw?.();
         GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             tile.opacity = 255;
             tile.visible = true;
+            tile.set_scale?.(1, 1);
+            tile.set_translation?.(0, 0, 0);
+            tile.set_pivot_point?.(0, 0);
+            tile.set_position?.(0, 0);
+            tile.remove_all_transitions?.();
+            tile.queue_relayout?.();
+            tile.queue_redraw?.();
             return GLib.SOURCE_REMOVE;
         });
     }

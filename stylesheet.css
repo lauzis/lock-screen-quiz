@@ -95,6 +95,7 @@
 
 .lock-screen-quiz-letter-row {
   margin: 6px 0;
+  spacing: 5px;
 }
 
 .lock-screen-quiz-letter-slot {
@@ -127,9 +128,10 @@
 }
 
 .lock-screen-quiz-letter-tile-in-slot {
-  background-color: transparent;
-  border-color: transparent;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
   box-shadow: none;
+  color: #ffffff;
 }
 
 .lock-screen-quiz-result-icon {
