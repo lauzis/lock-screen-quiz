@@ -5,7 +5,7 @@ Lock Screen Quiz is a GNOME Shell extension that can block the session with a qu
 ## Settings
 - Allow Skip Quiz: lets the quiz be bypassed.
 - Lock Interval: how often the quiz lock activates (Never, 15 minutes, 30 minutes, 1h, 2h, 4h, 6h, 8h).
-- Preferred Language: stored preference for quiz content language (currently not used to filter questions).
+- Preferred Language: selects which questions file is loaded for the quiz.
 - Testing Mode: shows a top panel indicator that opens a full-screen test overlay.
 - Secondary Monitors: show the quiz only on the primary display or mirror it.
 - Question Count: how many questions are asked per quiz session.
@@ -29,7 +29,13 @@ gnome-extensions enable lock-screen-quiz@gudlenieks.lv
 ```
 
 Quiz questions data:
-`data/questions.json`
+`data/<lang>.questions.json` (e.g. `data/en.questions.json`, `data/lv.questions.json`)
+Fallback: `data/questions.json`
+
+Questions file selection order:
+1. `data/<locale>.questions.json` (e.g. `en_US.questions.json`)
+2. `data/<language>.questions.json` (e.g. `en.questions.json`)
+3. `data/questions.json`
 
 Question format (supported types: `choice`, `image`, `language-word-decode`):
 ```json
@@ -75,6 +81,11 @@ Language word decode example:
 ]
 ```
 
+Language word decode interaction:
+- Click a letter tile to place it into the first empty slot.
+- Drag a letter tile into a slot to place it there.
+- Drag a placed tile back into the pool row to remove it from the slot.
+
 Quiz selection rules:
 - Question order is shuffled per quiz.
 - Wrong answers are shuffled and only 3 are picked.
@@ -84,7 +95,12 @@ Quiz selection rules:
 
 Check logs:
 ```bash
-journalctl -f -o cat /usr/bin/gnome-shell | grep lock-screen-quiz
+journalctl --user -f | rg lock-screen-quiz
+```
+
+Enable debug logs:
+```bash
+G_MESSAGES_DEBUG=lock-screen-quiz dbus-run-session -- gnome-shell --nested --wayland
 ```
 
 ## Changelog

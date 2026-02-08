@@ -29,6 +29,7 @@ export default class QuizLockScreenExtension extends Extension {
         });
 
         this._syncTestingIndicator();
+        this._syncDebugLogging();
         this._connectLockStatusMonitor();
         this._startQuizTimer();
         this._checkAndShowQuiz();
@@ -115,6 +116,24 @@ export default class QuizLockScreenExtension extends Extension {
         } else {
             this._removeTestingIndicator();
         }
+        this._syncDebugLogging();
+    }
+
+    _isDevelopmentBuild() {
+        try {
+            return Gio.File.new_for_path(`${this.path}/.git`).query_exists(null);
+        } catch (error) {
+            return false;
+        }
+    }
+
+    _syncDebugLogging() {
+        if (!this._logger) {
+            return;
+        }
+        const devBuild = this._isDevelopmentBuild();
+        const testingEnabled = this._settings?.get_boolean('testing-enabled') ?? false;
+        this._logger.setForceDebug(devBuild || testingEnabled);
     }
 
     _addTestingIndicator() {
@@ -129,10 +148,19 @@ export default class QuizLockScreenExtension extends Extension {
         });
         this._testIndicator.add_child(icon);
 
-        this._testIndicator.connect('button-press-event', () => {
+        const launchItem = new PopupMenu.PopupMenuItem('Launch Quiz');
+        launchItem.connect('activate', () => {
             this._showTestOverlay();
-            return Clutter.EVENT_STOP;
         });
+        this._testIndicator.menu.addMenuItem(launchItem);
+
+        const settingsItem = new PopupMenu.PopupMenuItem('Settings');
+        settingsItem.connect('activate', () => {
+            if (typeof this.openPreferences === 'function') {
+                this.openPreferences();
+            }
+        });
+        this._testIndicator.menu.addMenuItem(settingsItem);
 
         Main.panel.addToStatusArea('lock-screen-quiz-test', this._testIndicator, 0, 'right');
         this._logger.debug('Testing indicator added');
@@ -402,18 +430,64 @@ export default class QuizLockScreenExtension extends Extension {
         this._renderCurrentQuestion();
     }
 
+    _normalizeLocale(locale) {
+        if (!locale) {
+            return '';
+        }
+        return locale.split('.')[0].split('@')[0];
+    }
+
+    _getPreferredLocale() {
+        const preferred = this._settings?.get_string('preferred-language') ?? '';
+        if (preferred) {
+            return preferred;
+        }
+        const languages = GLib.get_language_names();
+        if (languages && languages.length > 0) {
+            return languages[0];
+        }
+        return '';
+    }
+
+    _getQuestionFileCandidates() {
+        const candidates = [];
+        const locale = this._normalizeLocale(this._getPreferredLocale());
+        if (locale) {
+            candidates.push(`${this.path}/data/${locale}.questions.json`);
+            const base = locale.split(/[-_]/)[0];
+            if (base && base !== locale) {
+                candidates.push(`${this.path}/data/${base}.questions.json`);
+            }
+        }
+        candidates.push(`${this.path}/data/questions.json`);
+        return candidates;
+    }
+
     _loadQuestions() {
-        const file = Gio.File.new_for_path(`${this.path}/data/questions.json`);
+        const candidates = this._getQuestionFileCandidates();
+        let selectedPath = '';
+        for (const path of candidates) {
+            if (Gio.File.new_for_path(path).query_exists(null)) {
+                selectedPath = path;
+                break;
+            }
+        }
+        if (!selectedPath) {
+            this._logger.error('No questions file found');
+            return [];
+        }
+        this._logger.debug(`Loading questions from ${selectedPath}`);
+        const file = Gio.File.new_for_path(selectedPath);
         let contents;
         try {
             const [ok, bytes] = file.load_contents(null);
             if (!ok) {
-                this._logger.error('Failed to load questions.json');
+                this._logger.error(`Failed to load ${selectedPath}`);
                 return [];
             }
             contents = new TextDecoder('utf-8').decode(bytes);
         } catch (error) {
-            this._logger.error(`Error reading questions.json: ${error}`);
+            this._logger.error(`Error reading ${selectedPath}: ${error}`);
             return [];
         }
 
@@ -421,12 +495,12 @@ export default class QuizLockScreenExtension extends Extension {
         try {
             data = JSON.parse(contents);
         } catch (error) {
-            this._logger.error(`Invalid JSON in questions.json: ${error}`);
+            this._logger.error(`Invalid JSON in ${selectedPath}: ${error}`);
             return [];
         }
 
         if (!Array.isArray(data)) {
-            this._logger.error('questions.json must be an array');
+            this._logger.error(`${selectedPath} must be an array`);
             return [];
         }
 
@@ -547,6 +621,8 @@ export default class QuizLockScreenExtension extends Extension {
         state.wordDecode = null;
         this._currentAnswerButtons = [];
         this._nextButton = null;
+        this._primaryActionButton = null;
+        this._primaryActionHandler = null;
         this._quizExplanationLabel = null;
 
         for (const child of this._quizAnswersBox.get_children()) {
@@ -559,6 +635,95 @@ export default class QuizLockScreenExtension extends Extension {
         }
 
         renderMultipleChoiceQuestion(this, current);
+    }
+
+    _getAnswerHotkeyIndex(symbol) {
+        const keyMap = [
+            [Clutter.KEY_a, Clutter.KEY_A, Clutter.KEY_1, Clutter.KEY_KP_1],
+            [Clutter.KEY_b, Clutter.KEY_B, Clutter.KEY_2, Clutter.KEY_KP_2],
+            [Clutter.KEY_c, Clutter.KEY_C, Clutter.KEY_3, Clutter.KEY_KP_3],
+            [Clutter.KEY_d, Clutter.KEY_D, Clutter.KEY_4, Clutter.KEY_KP_4],
+            [Clutter.KEY_e, Clutter.KEY_E, Clutter.KEY_5, Clutter.KEY_KP_5],
+            [Clutter.KEY_f, Clutter.KEY_F, Clutter.KEY_6, Clutter.KEY_KP_6],
+            [Clutter.KEY_g, Clutter.KEY_G, Clutter.KEY_7, Clutter.KEY_KP_7],
+            [Clutter.KEY_h, Clutter.KEY_H, Clutter.KEY_8, Clutter.KEY_KP_8],
+            [Clutter.KEY_i, Clutter.KEY_I, Clutter.KEY_9, Clutter.KEY_KP_9],
+        ];
+        for (let i = 0; i < keyMap.length; i += 1) {
+            if (keyMap[i].includes(symbol)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    _getFocusableButtons() {
+        const buttons = [];
+        const pushIfFocusable = (actor) => {
+            if (!actor || !actor.can_focus || !actor.visible) {
+                return;
+            }
+            buttons.push(actor);
+        };
+        if (Array.isArray(this._currentAnswerButtons)) {
+            for (const button of this._currentAnswerButtons) {
+                pushIfFocusable(button);
+            }
+        }
+        pushIfFocusable(this._nextButton);
+        pushIfFocusable(this._primaryActionButton);
+        pushIfFocusable(this._skipButton);
+        return buttons;
+    }
+
+    _focusNextButton(forward) {
+        const buttons = this._getFocusableButtons();
+        if (buttons.length === 0) {
+            return false;
+        }
+        const currentFocus = global.stage.get_key_focus();
+        let index = buttons.indexOf(currentFocus);
+        if (index === -1) {
+            index = forward ? 0 : buttons.length - 1;
+        } else {
+            index = (index + (forward ? 1 : -1) + buttons.length) % buttons.length;
+        }
+        buttons[index].grab_key_focus();
+        return true;
+    }
+
+    _handleQuizKeyPress(event) {
+        const symbol = event.get_key_symbol();
+        if (symbol === Clutter.KEY_Tab || symbol === Clutter.KEY_ISO_Left_Tab) {
+            const state = event.get_state();
+            const forward = symbol !== Clutter.KEY_ISO_Left_Tab
+                && !(state & Clutter.ModifierType.SHIFT_MASK);
+            this._focusNextButton(forward);
+            return Clutter.EVENT_STOP;
+        }
+        if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter) {
+            if (this._primaryActionHandler) {
+                this._primaryActionHandler();
+                return Clutter.EVENT_STOP;
+            }
+            this._handleNextButton();
+            return Clutter.EVENT_STOP;
+        }
+        const answerIndex = this._getAnswerHotkeyIndex(symbol);
+        if (answerIndex >= 0) {
+            const state = this._quizState;
+            if (!state || state.revealed) {
+                return Clutter.EVENT_STOP;
+            }
+            if (!this._currentAnswerButtons || this._currentAnswerButtons.length === 0) {
+                return Clutter.EVENT_STOP;
+            }
+            if (answerIndex < this._currentAnswerButtons.length) {
+                this._setSelectedAnswer(answerIndex);
+            }
+            return Clutter.EVENT_STOP;
+        }
+        return Clutter.EVENT_STOP;
     }
 
     _setQuestionImage(imagePath) {
@@ -953,6 +1118,10 @@ export default class QuizLockScreenExtension extends Extension {
         this._quizQuestionLabel.set_text(passed ? 'Congratulations!' : 'Try again.');
         this._setQuestionImage('');
         this._quizStatusLabel.set_text(`Score ${percent}% (${state.correct}/${state.questions.length}).`);
+        this._currentAnswerButtons = [];
+        this._nextButton = null;
+        this._primaryActionButton = null;
+        this._primaryActionHandler = null;
 
         for (const child of this._quizAnswersBox.get_children()) {
             child.destroy();
@@ -976,6 +1145,8 @@ export default class QuizLockScreenExtension extends Extension {
             return Clutter.EVENT_STOP;
         });
         grid.attach(actionButton, 0, 1, 2, 1);
+        this._primaryActionButton = actionButton;
+        this._primaryActionHandler = onClick;
     }
 
     _finishQuiz() {
@@ -1008,17 +1179,21 @@ export default class QuizLockScreenExtension extends Extension {
             passed: true,
             buttonLabel: state.testing ? 'Close' : 'Continue',
             onClick: () => {
-                if (!state.testing) {
-                    this._settings.set_int64('last-quiz-finished-ts', Math.floor(Date.now() / 1000));
-                }
-                this._hideQuizOverlay();
+                this._skipQuiz(state.testing);
             },
         });
     }
 
+    _skipQuiz(testing) {
+        if (!testing) {
+            this._settings.set_int64('last-quiz-finished-ts', Math.floor(Date.now() / 1000));
+        }
+        this._hideQuizOverlay();
+    }
+
     _showNoQuestions(testing) {
         this._quizProgressLabel.set_text('No questions available');
-        this._quizQuestionLabel.set_text('Please add questions.json content.');
+        this._quizQuestionLabel.set_text('Please add questions.json or <lang>.questions.json content.');
         this._quizStatusLabel.set_text('');
 
         for (const child of this._quizAnswersBox.get_children()) {
@@ -1035,10 +1210,7 @@ export default class QuizLockScreenExtension extends Extension {
             track_hover: true,
         });
         closeButton.connect('clicked', () => {
-            if (!testing) {
-                this._settings.set_int64('last-quiz-finished-ts', Math.floor(Date.now() / 1000));
-            }
-            this._hideQuizOverlay();
+            this._skipQuiz(testing);
             return Clutter.EVENT_STOP;
         });
         this._quizAnswersBox.add_child(closeButton);
