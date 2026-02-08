@@ -1,115 +1,544 @@
 [
   {
     "type": "choice",
-    "id": "q_math_7_plus_5",
-    "category": "math",
-    "tags": ["addition", "arithmetic"],
-    "ageFrom": 6,
-    "ageTill": 9,
-    "question": "Cik ir 7 + 5?",
-    "correct": "12",
-    "wrong": ["10", "11", "13", "14"],
-    "explanation": "7 + 5 ir 12."
-  },
-  {
-    "type": "choice",
-    "id": "q_mammal_dolphin",
-    "category": "animals",
-    "tags": ["mammal", "ocean"],
+    "id": "q_energy_definition",
+    "category": "energy",
+    "tags": [
+      "basics"
+    ],
     "ageFrom": 7,
     "ageTill": 12,
-    "question": "Kurš dzīvnieks ir zīdītājs?",
-    "correct": "Delfīns",
-    "wrong": ["Haizivs", "Forele", "Astoņkājis", "Lasis"],
-    "explanation": "Delfīni elpo gaisu un baro mazuļus ar pienu, tāpēc tie ir zīdītāji."
+    "question": "Kas ir enerģija?",
+    "correct": "Spēja veikt darbu vai izraisīt pārmaiņas",
+    "wrong": [
+      "Priekšmets",
+      "Viela",
+      "Krāsa",
+      "Skaņa",
+      "Spēja radīt skaņu",
+      "Kad nokrīt kokiem lapas, to sauc par enerģiju"
+    ],
+    "explanation": "Enerģija ir spēja kustēties, sildīt, darbināt ierīces un veikt darbu."
   },
   {
     "type": "choice",
-    "id": "q_planet_red",
-    "category": "space",
-    "tags": ["planets", "astronomy"],
+    "id": "q_energy_human_source",
+    "category": "energy",
+    "tags": [
+      "human",
+      "food"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kā cilvēks iegūst enerģiju?",
+    "correct": "No pārtikas",
+    "wrong": [
+      "No gaisa",
+      "No ūdens",
+      "No drēbēm",
+      "No miega vien",
+      "no ziemas"
+    ],
+    "explanation": "Cilvēks enerģiju iegūst no pārtikas, ko organisms pārstrādā."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_more_used",
+    "category": "energy",
+    "tags": [
+      "human",
+      "activity"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kad cilvēks patērē vairāk enerģijas?",
+    "correct": "Kustoties un sportojot",
+    "wrong": [
+      "Sēžot",
+      "Guļot",
+      "Skatoties televizoru",
+      "Lasot grāmatu"
+    ],
+    "explanation": "Fizisku aktivitāšu laikā organisms patērē vairāk enerģijas."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_sleep",
+    "category": "energy",
+    "tags": [
+      "human",
+      "sleep"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Vai aizmidzis cilvēks patērē enerģiju?",
+    "correct": "Jā, organisms turpina darboties",
+    "wrong": [
+      "Nē, enerģija netiek patērēta",
+      "Tikai bērni patērē",
+      "Tikai dienā",
+      "Tikai ziemā"
+    ],
+    "explanation": "Arī miegā darbojas sirds, elpošana un smadzenes, tāpēc enerģija tiek patērēta."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_food",
+    "category": "energy",
+    "tags": [
+      "food"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kuri produkti dod vairāk enerģijas?",
+    "correct": "Maize, putra, rieksti",
+    "wrong": [
+      "Ūdens",
+      "Sāls",
+      "Gaiss",
+      "Garšvielas"
+    ],
+    "explanation": "Ogļhidrāti un tauki ir galvenie enerģijas avoti pārtikā."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_sun_source",
+    "category": "energy",
+    "tags": [
+      "sources",
+      "sun"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Vai Saule ir enerģijas avots?",
+    "correct": "Jā",
+    "wrong": [
+      "Nē",
+      "Tikai naktī",
+      "Tikai ziemā",
+      "Tikai augiem"
+    ],
+    "explanation": "Saule dod gaismas un siltuma enerģiju."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_sources",
+    "category": "energy",
+    "tags": [
+      "sources"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kas ir enerģijas avoti?",
+    "correct": "Objekti vai parādības, no kurām iegūst enerģiju",
+    "wrong": [
+      "Ierīces",
+      "Mēbeles",
+      "Rotaļlietas",
+      "Drēbes"
+    ],
+    "explanation": "Enerģijas avoti ir, piemēram, Saule, vējš, ūdens un kurināmais."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_wind_use",
+    "category": "energy",
+    "tags": [
+      "wind"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Vai cilvēki izmanto vēju kā enerģijas avotu?",
+    "correct": "Jā",
+    "wrong": [
+      "Nē",
+      "Tikai putni",
+      "Tikai kuģi",
+      "Tikai ziemā"
+    ],
+    "explanation": "Vēju izmanto, lai ražotu elektroenerģiju vēja elektrostacijās."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_wind_how",
+    "category": "energy",
+    "tags": [
+      "wind",
+      "electricity"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kā cilvēki izmanto vēju kā enerģijas avotu?",
+    "correct": "Vēja elektrostacijās",
+    "wrong": [
+      "Ar baterijām",
+      "Ar svecēm",
+      "Ar krāsnīm",
+      "Ar spuldzēm"
+    ],
+    "explanation": "Vējš griež turbīnas, kas ražo elektroenerģiju."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_types",
+    "category": "energy",
+    "tags": [
+      "types"
+    ],
     "ageFrom": 8,
     "ageTill": 12,
-    "question": "Kura planēta ir pazīstama kā Sarkanā planēta?",
-    "correct": "Marss",
-    "wrong": ["Venera", "Jupiters", "Merkurs", "Saturns"],
-    "explanation": "Marss izskatās sarkans dzelzs oksīda (rūsas) dēļ uz tā virsmas."
+    "question": "Kādi ir enerģijas veidi?",
+    "correct": "Siltuma, elektriskā, mehāniskā, gaismas",
+    "wrong": [
+      "Mitrā un sausā",
+      "Cietā un šķidrā",
+      "Lēnā un ātrā",
+      "Mazā un lielā"
+    ],
+    "explanation": "Enerģijai ir dažādi veidi, kas izpaužas atšķirīgi."
   },
   {
     "type": "choice",
-    "id": "q_mix_blue_yellow",
-    "category": "colors",
-    "tags": ["mixing", "primary-colors"],
-    "ageFrom": 5,
-    "ageTill": 8,
-    "question": "Kādu krāsu iegūst, sajaucot zilo un dzelteno?",
-    "correct": "Zaļa",
-    "wrong": ["Oranža", "Violeta", "Sarkana", "Brūna"],
-    "explanation": "Zilā un dzeltenā krāsa sajaucoties veido zaļu."
+    "id": "q_energy_transform",
+    "category": "energy",
+    "tags": [
+      "transformation"
+    ],
+    "ageFrom": 8,
+    "ageTill": 12,
+    "question": "Vai enerģija var pārvērsties no viena veida citā?",
+    "correct": "Jā",
+    "wrong": [
+      "Nē",
+      "Tikai dabā",
+      "Tikai cilvēkam",
+      "Tikai ziemā"
+    ],
+    "explanation": "Piemēram, elektriskā enerģija var pārvērsties siltuma enerģijā."
   },
   {
     "type": "choice",
-    "id": "q_triangle_sides",
-    "category": "shapes",
-    "tags": ["geometry", "polygons"],
-    "ageFrom": 5,
-    "ageTill": 8,
-    "question": "Cik malu ir trijstūrim?",
-    "correct": "3",
-    "wrong": ["2", "4", "5", "6"],
-    "explanation": "Trijstūris ir trīsmalu daudzstūris."
+    "id": "q_energy_electricity",
+    "category": "energy",
+    "tags": [
+      "electricity"
+    ],
+    "ageFrom": 8,
+    "ageTill": 12,
+    "question": "Kā iegūst elektroenerģiju?",
+    "correct": "Elektrostacijās",
+    "wrong": [
+      "No pārtikas",
+      "No gaisa mājās",
+      "No drēbēm",
+      "No miega"
+    ],
+    "explanation": "Elektrostacijās dažādu veidu enerģija tiek pārvērsta elektroenerģijā."
   },
   {
-    "type": "image",
-    "id": "q_season_winter",
-    "category": "seasons",
-    "tags": ["winter", "weather"],
-    "ageFrom": 4,
-    "ageTill": 7,
-    "question": "Kāds ir gadalaiks?",
-    "image": "data/images/winter.svg",
-    "correct": "Ziema",
-    "wrong": ["Vasara", "Rudens", "Pavasaris"],
-    "explanation": "Sniegs un ledus parasti nozīmē ziemu."
+    "type": "choice",
+    "id": "q_energy_battery",
+    "category": "energy",
+    "tags": [
+      "battery"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kas ir baterija?",
+    "correct": "Ierīce, kas uzkrāj elektrisko enerģiju",
+    "wrong": [
+      "Vads",
+      "Slēdzis",
+      "Spuldze",
+      "Motors"
+    ],
+    "explanation": "Baterija uzkrāj enerģiju un to vēlāk atdod ierīcei."
   },
   {
-    "type": "image",
-    "id": "q_season_summer",
-    "category": "seasons",
-    "tags": ["summer", "weather"],
-    "ageFrom": 4,
-    "ageTill": 7,
-    "question": "Kāds ir gadalaiks?",
-    "image": "data/images/summer.png",
-    "correct": "Vasara",
-    "wrong": ["Ziema", "Rudens", "Pavasaris"],
-    "explanation": "Spilgta saule un silts laiks norāda uz vasaru."
+    "type": "choice",
+    "id": "q_energy_save",
+    "category": "energy",
+    "tags": [
+      "saving"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kāpēc jātaupa enerģija?",
+    "correct": "Lai saudzētu dabu un resursus",
+    "wrong": [
+      "Lai būtu tumšāk",
+      "Lai būtu aukstāk",
+      "Lai ierīces nestrādātu",
+      "Lai būtu klusāk"
+    ],
+    "explanation": "Taupot enerģiju, mēs palīdzam videi un samazinām piesārņojumu."
   },
   {
-    "type": "image",
-    "id": "q_season_autumn",
-    "category": "seasons",
-    "tags": ["autumn", "weather"],
-    "ageFrom": 4,
-    "ageTill": 7,
-    "question": "Kāds ir gadalaiks?",
-    "image": "data/images/autumn.jpg",
-    "correct": "Rudens",
-    "wrong": ["Ziema", "Vasara", "Pavasaris"],
-    "explanation": "Oranžas lapas parasti nozīmē rudeni."
+    "type": "choice",
+    "id": "q_energy_renewable",
+    "category": "energy",
+    "tags": [
+      "renewable"
+    ],
+    "ageFrom": 8,
+    "ageTill": 12,
+    "question": "Kura enerģija ir atjaunojama?",
+    "correct": "Saules enerģija",
+    "wrong": [
+      "Ogles",
+      "Nafta",
+      "Dabasgāze",
+      "Kūdra"
+    ],
+    "explanation": "Saules enerģija nepazūd un pastāvīgi atjaunojas."
   },
   {
-    "type": "language-word-decode",
-    "id": "q_lang_decode_cat",
-    "category": "language",
-    "tags": ["vocabulary", "translation"],
-    "ageFrom": 6,
-    "ageTill": 99,
-    "question": "Atšifrē doto vārdu!",
-    "native_language": "lv",
-    "foreign_language": "en",
-    "native_word": "kaķis",
-    "foreign_word": "cat",
-    "explanation": "Kaķis angliski ir cat."
+    "type": "choice",
+    "id": "q_energy_heat_transfer",
+    "category": "energy",
+    "tags": [
+      "heat"
+    ],
+    "ageFrom": 8,
+    "ageTill": 12,
+    "question": "Kāpēc siltuma enerģija pāriet no viena objekta uz citu?",
+    "correct": "Jo siltums pāriet no siltāka uz vēsāku",
+    "wrong": [
+      "Jo objekti kustas",
+      "Jo ir tumšs",
+      "Jo pūš vējš",
+      "Jo ir skaņa"
+    ],
+    "explanation": "Siltums vienmēr pāriet no siltāka objekta uz aukstāku."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_insulation",
+    "category": "energy",
+    "tags": [
+      "heat",
+      "insulation"
+    ],
+    "ageFrom": 8,
+    "ageTill": 12,
+    "question": "Kāpēc dūnu jaka un vilnas šalle pasargā no aukstuma?",
+    "correct": "Tās aiztur nekustīgu gaisu",
+    "wrong": [
+      "Tās ražo uguni",
+      "Tās ir smagas",
+      "Tās ir spilgtas",
+      "Tās pūš vēju"
+    ],
+    "explanation": "Nekustīgs gaiss ir labs siltuma izolators."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_01",
+    "category": "energy",
+    "tags": [
+      "basics"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kas ir enerģija?",
+    "correct": "Spēja veikt darbu vai izraisīt pārmaiņas",
+    "wrong": [
+      "Priekšmets",
+      "Viela",
+      "Krāsa",
+      "Forma"
+    ],
+    "explanation": "Enerģija ļauj kustēties, sildīt, spīdēt un darbināt ierīces."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_02",
+    "category": "energy",
+    "tags": [
+      "human"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kā cilvēks iegūst enerģiju?",
+    "correct": "No pārtikas",
+    "wrong": [
+      "No gaisa",
+      "No ūdens",
+      "No drēbēm",
+      "No miega"
+    ],
+    "explanation": "Pārtika organismā tiek pārvērsta enerģijā."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_03",
+    "category": "energy",
+    "tags": [
+      "human"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kad cilvēks patērē visvairāk enerģijas?",
+    "correct": "Smagas fiziskas slodzes laikā",
+    "wrong": [
+      "Guļot",
+      "Sēžot",
+      "Skatoties TV",
+      "Lasot"
+    ],
+    "explanation": "Jo vairāk kustību, jo lielāks enerģijas patēriņš."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_04",
+    "category": "energy",
+    "tags": [
+      "human",
+      "sleep"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Vai guļošs cilvēks patērē enerģiju?",
+    "correct": "Jā",
+    "wrong": [
+      "Nē",
+      "Tikai bērni",
+      "Tikai dienā",
+      "Tikai ziemā"
+    ],
+    "explanation": "Arī miegā darbojas sirds, plaušas un smadzenes."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_05",
+    "category": "energy",
+    "tags": [
+      "food"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kuri produkti dod vairāk enerģijas?",
+    "correct": "Putra, maize, kartupeļi",
+    "wrong": [
+      "Ūdens",
+      "Sāls",
+      "Garšvielas",
+      "Gaiss"
+    ],
+    "explanation": "Ogļhidrāti ir galvenais enerģijas avots."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_06",
+    "category": "energy",
+    "tags": [
+      "sources"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kas ir enerģijas avots?",
+    "correct": "Objekts vai parādība, no kuras iegūst enerģiju",
+    "wrong": [
+      "Ierīce",
+      "Mēbele",
+      "Apģērbs",
+      "Krāsa"
+    ],
+    "explanation": "Enerģijas avoti nodrošina enerģijas iegūšanu."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_07",
+    "category": "energy",
+    "tags": [
+      "sun"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Vai Saule ir enerģijas avots?",
+    "correct": "Jā",
+    "wrong": [
+      "Nē",
+      "Tikai naktī",
+      "Tikai ziemā",
+      "Tikai augiem"
+    ],
+    "explanation": "Saule dod gaismas un siltuma enerģiju."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_08",
+    "category": "energy",
+    "tags": [
+      "wind"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Vai vējš ir enerģijas avots?",
+    "correct": "Jā",
+    "wrong": [
+      "Nē",
+      "Tikai laikapstākļi",
+      "Tikai skaņa",
+      "Tikai gaiss"
+    ],
+    "explanation": "Vēja kustībā ir enerģija."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_09",
+    "category": "energy",
+    "tags": [
+      "wind"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kā cilvēki izmanto vēju?",
+    "correct": "Vēja elektrostacijās",
+    "wrong": [
+      "Krāsnīs",
+      "Baterijās",
+      "Lampās",
+      "Radiatoros"
+    ],
+    "explanation": "Vējš griež turbīnas, kas ražo elektrību."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_10",
+    "category": "energy",
+    "tags": [
+      "heat"
+    ],
+    "ageFrom": 7,
+    "ageTill": 12,
+    "question": "Kā var iegūt siltuma enerģiju?",
+    "correct": "Dedzinot kurināmo",
+    "wrong": [
+      "Sasaldējot",
+      "Krāsojot",
+      "Skaitot",
+      "Rakstot"
+    ],
+    "explanation": "Degot kurināmajam, izdalās siltums."
+  },
+  {
+    "type": "choice",
+    "id": "q_energy_50",
+    "category": "energy",
+    "tags": [
+      "insulation"
+    ],
+    "ageFrom": 8,
+    "ageTill": 12,
+    "question": "Kas ir siltuma izolācija?",
+    "correct": "Siltuma aizplūšanas samazināšana",
+    "wrong": [
+      "Siltuma radīšana",
+      "Skaņas pastiprināšana",
+      "Gaismas ražošana",
+      "Kustības palielināšana"
+    ],
+    "explanation": "Izolācija palīdz saglabāt siltumu telpās."
   }
 ]

@@ -1,11 +1,13 @@
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import Shell from 'gi://Shell';
 import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Logger} from './lib/logger.js';
 import {renderMultipleChoiceQuestion} from './lib/questionRenderers/multipleChoice.js';
 import {renderWordDecodeQuestion} from './lib/questionRenderers/wordDecode.js';
@@ -142,8 +144,8 @@ export default class QuizLockScreenExtension extends Extension {
         }
 
         this._testIndicator = new PanelMenu.Button(0.0, 'Lock Screen Quiz Test');
-        const icon = new St.Label({
-            text: '⁉️',
+        const icon = new St.Icon({
+            icon_name: 'dialog-question-symbolic',
             style_class: 'system-status-icon',
         });
         this._testIndicator.add_child(icon);
@@ -192,6 +194,9 @@ export default class QuizLockScreenExtension extends Extension {
             layout_manager: new Clutter.FixedLayout(),
             x_expand: true,
             y_expand: true,
+        });
+        this._quizKeyPressId = this._quizOverlay.connect('key-press-event', (_actor, event) => {
+            return this._handleQuizKeyPress(event);
         });
 
         this._primaryContainer = new St.Widget({
@@ -295,6 +300,34 @@ export default class QuizLockScreenExtension extends Extension {
         this._overlayMonitorChangedId = Main.layoutManager.connect('monitors-changed', () => {
             this._updateOverlayGeometry();
         });
+        if (!this._modalGrabbed) {
+            try {
+                const actionMode = Shell?.ActionMode?.LOCK_SCREEN ?? Shell?.ActionMode?.ALL;
+                if (actionMode) {
+                    this._modalGrabbed = Main.pushModal(this._quizOverlay, { actionMode });
+                } else {
+                    this._modalGrabbed = Main.pushModal(this._quizOverlay);
+                }
+            } catch (error) {
+                this._logger.warn(`Failed to grab modal input: ${error}`);
+                this._modalGrabbed = false;
+            }
+        }
+        if (!this._stageKeyPressId) {
+            this._stageKeyPressId = global.stage.connect('captured-event', (_actor, event) => {
+                if (!this._quizOverlay) {
+                    return Clutter.EVENT_PROPAGATE;
+                }
+                if (event?.type && typeof event.type === 'function') {
+                    if (event.type() !== Clutter.EventType.KEY_PRESS) {
+                        return Clutter.EVENT_PROPAGATE;
+                    }
+                } else if (event?.get_event_type && event.get_event_type() !== Clutter.EventType.KEY_PRESS) {
+                    return Clutter.EVENT_PROPAGATE;
+                }
+                return this._handleQuizKeyPress(event);
+            });
+        }
         this._quizOverlay.grab_key_focus();
 
         this._startQuiz({ testing });
@@ -306,6 +339,22 @@ export default class QuizLockScreenExtension extends Extension {
             if (this._overlayMonitorChangedId) {
                 Main.layoutManager.disconnect(this._overlayMonitorChangedId);
                 this._overlayMonitorChangedId = null;
+            }
+            if (this._modalGrabbed) {
+                try {
+                    Main.popModal(this._quizOverlay);
+                } catch (error) {
+                    this._logger.warn(`Failed to release modal input: ${error}`);
+                }
+                this._modalGrabbed = false;
+            }
+            if (this._stageKeyPressId) {
+                global.stage.disconnect(this._stageKeyPressId);
+                this._stageKeyPressId = null;
+            }
+            if (this._quizKeyPressId) {
+                this._quizOverlay.disconnect(this._quizKeyPressId);
+                this._quizKeyPressId = null;
             }
             this._clearMirrorOverlays();
             this._quizOverlay.destroy();
@@ -464,7 +513,12 @@ export default class QuizLockScreenExtension extends Extension {
     }
 
     _loadQuestions() {
+        const preferredSetting = this._settings?.get_string('preferred-language') ?? '';
+        const preferredLocale = this._normalizeLocale(this._getPreferredLocale());
         const candidates = this._getQuestionFileCandidates();
+        this._logger?.debug(`Preferred language setting: ${preferredSetting || '(system default)'}`);
+        this._logger?.debug(`Resolved locale: ${preferredLocale || '(none)'}`);
+        this._logger?.debug(`Question file candidates: ${JSON.stringify(candidates)}`);
         let selectedPath = '';
         for (const path of candidates) {
             if (Gio.File.new_for_path(path).query_exists(null)) {
@@ -693,9 +747,25 @@ export default class QuizLockScreenExtension extends Extension {
     }
 
     _handleQuizKeyPress(event) {
-        const symbol = event.get_key_symbol();
+        let symbol;
+        let state;
+        if (typeof event === 'number') {
+            symbol = event;
+            state = arguments.length > 1 ? arguments[1] : 0;
+        } else if (event?.get_key_symbol) {
+            if (event?.type && typeof event.type === 'function') {
+                if (event.type() !== Clutter.EventType.KEY_PRESS) {
+                    return Clutter.EVENT_PROPAGATE;
+                }
+            } else if (event?.get_event_type && event.get_event_type() !== Clutter.EventType.KEY_PRESS) {
+                return Clutter.EVENT_PROPAGATE;
+            }
+            symbol = event.get_key_symbol();
+            state = event.get_state();
+        } else {
+            return Clutter.EVENT_PROPAGATE;
+        }
         if (symbol === Clutter.KEY_Tab || symbol === Clutter.KEY_ISO_Left_Tab) {
-            const state = event.get_state();
             const forward = symbol !== Clutter.KEY_ISO_Left_Tab
                 && !(state & Clutter.ModifierType.SHIFT_MASK);
             this._focusNextButton(forward);

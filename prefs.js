@@ -22,8 +22,7 @@ const SECONDARY_MONITOR_MODES = [
     { label: 'Mirror quiz', value: 'mirror' },
 ];
 
-const LOCALE_BASE_PATH = '/usr/share/locale';
-const GNOME_SHELL_DOMAIN = 'gnome-shell';
+const QUESTIONS_DIR = 'data';
 
 const _normalizeLocale = (locale) => {
     if (!locale) {
@@ -47,39 +46,42 @@ const _getLocaleLabel = (locale) => {
     return GnomeDesktop.get_language_from_locale(locale, null) || locale;
 };
 
-const _getShellLocales = (logger) => {
+const _getQuestionLocales = (extensionPath, logger) => {
     const locales = new Set();
     try {
-        const base = Gio.File.new_for_path(LOCALE_BASE_PATH);
+        const base = Gio.File.new_for_path(GLib.build_filenamev([extensionPath, QUESTIONS_DIR]));
         const enumerator = base.enumerate_children('standard::name,standard::type', Gio.FileQueryInfoFlags.NONE, null);
         let info;
         while ((info = enumerator.next_file(null)) !== null) {
-            if (info.get_file_type() !== Gio.FileType.DIRECTORY) {
+            if (info.get_file_type() !== Gio.FileType.REGULAR) {
                 continue;
             }
             const name = info.get_name();
-            if (!name || name.startsWith('.')) {
+            if (!name || !name.endsWith('.questions.json')) {
                 continue;
             }
-            const moPath = `${LOCALE_BASE_PATH}/${name}/LC_MESSAGES/${GNOME_SHELL_DOMAIN}.mo`;
-            if (Gio.File.new_for_path(moPath).query_exists(null)) {
-                locales.add(name);
+            if (name === 'questions.json') {
+                continue;
+            }
+            const locale = name.replace(/\.questions\.json$/, '');
+            if (locale) {
+                locales.add(locale);
             }
         }
         enumerator.close(null);
     } catch (error) {
-        logger.warn(`Failed to enumerate GNOME Shell locales: ${error}`);
+        logger.warn(`Failed to enumerate quiz locales: ${error}`);
     }
     return Array.from(locales).sort((a, b) => a.localeCompare(b));
 };
 
-const _buildLanguageOptions = (logger) => {
+const _buildLanguageOptions = (extensionPath, logger) => {
     const systemLocale = _getSystemLocale();
     const systemLocaleLabel = _getLocaleLabel(systemLocale);
     const options = [
         { label: `System default (${systemLocaleLabel || systemLocale})`, value: '' },
     ];
-    const locales = _getShellLocales(logger);
+    const locales = _getQuestionLocales(extensionPath, logger);
     for (const locale of locales) {
         const label = _getLocaleLabel(locale);
         options.push({ label: label || locale, value: locale });
@@ -193,7 +195,12 @@ export default class QuizLockScreenPreferences extends ExtensionPreferences {
         });
         settings.bind('quiz-pass-percent', passPercentRow, 'value', Gio.SettingsBindFlags.DEFAULT);
 
-        const { options: languageOptions, systemLocale } = _buildLanguageOptions(logger);
+        const currentLanguage = settings.get_string('preferred-language');
+        const { options: languageOptions, systemLocale } = _buildLanguageOptions(this.path, logger);
+        if (currentLanguage && !languageOptions.some((item) => item.value === currentLanguage)) {
+            const label = _getLocaleLabel(currentLanguage) || currentLanguage;
+            languageOptions.push({ label: `${label} (custom)`, value: currentLanguage });
+        }
         const languageModel = new Gtk.StringList();
         for (const option of languageOptions) {
             languageModel.append(option.label);
@@ -205,7 +212,6 @@ export default class QuizLockScreenPreferences extends ExtensionPreferences {
             model: languageModel,
         });
 
-        const currentLanguage = settings.get_string('preferred-language');
         let languageIndex = languageOptions.findIndex((item) => item.value === currentLanguage);
         if (languageIndex === -1) {
             languageIndex = 0;
